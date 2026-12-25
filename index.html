@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#B91C1C">
+<meta name="description" content="Dicta tus palabras navideñas y deja que la página cante la lotería por ti.">
+<title>Lotería Navideña</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   1. VARIABLES: cambia aquí colores y tipografías
+   ============================================================ */
+:root{
+  --rojo:#B91C1C; --rojo-vivo:#DC2626; --rojo-hondo:#8F1414;
+  --pino:#14532D; --pino-claro:#166534; --pino-hondo:#0D3B1F;
+  --nieve:#FFFDF9; --blanco:#FFFFFF; --oro:#D97706; --oro-claro:#FBBF4B;
+  --tinta:#1D2B21; --tinta-suave:#4B5D51; --linea:#D5DED7;
+  --titulo:"Caprasimo","Cooper Black",Georgia,serif;
+  --texto:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --marca-alto:56px;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;
+  font:500 1rem/1.5 var(--texto);color:var(--nieve);
+  background:var(--pino);
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}
+ol,ul{list-style:none}
+svg{display:block;flex:none}
+.ico{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.oculto-visual{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--oro-claro);outline-offset:3px}
+.panel :focus-visible,dialog :focus-visible{outline-color:var(--oro)}
+
+/* La nieve vive detrás de todo y no recibe clics */
+#nieve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
+/* ============================================================
+   2. ENCABEZADO con papel picado
+   ============================================================ */
+.cabecera{position:sticky;top:0;z-index:10;background:var(--rojo);padding-top:env(safe-area-inset-top)}
+.cabecera::after{ /* tira de papel picado: un solo SVG que se repite */
+  content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:38px;pointer-events:none;
+  background:repeat-x center top/88px 38px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 38'%3E%3Cpath fill='%23B91C1C' fill-rule='evenodd' d='M0 0H88V4H86V27A7 7 0 0 1 72 27A7 7 0 0 1 58 27A7 9 0 0 1 44 29A7 9 0 0 1 30 27A7 7 0 0 1 16 27A7 7 0 0 1 2 27V4H0ZM44 6L46.6 12.4L53.5 12.9L48.2 17.3L49.9 24L44 20.3L38.1 24L39.800 17.3L34.5 12.900L41.400 12.4ZM23 10L27 15L23 20L19 15ZM65 10L69 15L65 20L61 15ZM10 8A2.500 2.500 0 1 0 10.010 8ZM78 8A2.500 2.500 0 1 0 78.010 8ZM10 19A2 2 0 1 0 10.010 19ZM78 19A2 2 0 1 0 78.010 19Z'/%3E%3C/svg%3E");
+}
+.cabecera-int{max-width:1120px;margin:auto;padding:0 20px;display:flex;align-items:center;gap:24px;min-height:72px}
+.marca{font:400 1.6rem/1 var(--titulo);margin-right:auto;white-space:nowrap}
+.tabs{display:flex;gap:6px;background:var(--rojo-hondo);padding:5px;border-radius:14px}
+.tab{
+  border:0;background:none;color:var(--nieve);font-weight:700;font-size:1.05rem;
+  min-height:46px;padding:0 24px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:9px;
+  transition:background .18s,color .18s;
+}
+.tab:hover{background:rgba(255,255,255,.12)}
+.tab[aria-selected=true]{background:var(--nieve);color:var(--rojo)}
+.cuenta{font-size:.85rem;min-width:1.7em;padding:0 .4em;border-radius:99px;background:rgba(255,255,255,.2);text-align:center}
+.tab[aria-selected=true] .cuenta{background:var(--rojo);color:#fff}
+.btn-sonido{
+  width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,253,249,.55);background:none;color:var(--nieve);
+  display:grid;place-items:center;transition:background .18s,transform .12s;
+}
+.btn-sonido:hover{background:rgba(255,255,255,.14)}
+.btn-sonido:active{transform:scale(.92)}
+.btn-sonido .off,.btn-sonido[aria-pressed=false] .on{display:none}
+.btn-sonido[aria-pressed=false] .off{display:block}
+
+main{position:relative;z-index:1;max-width:1120px;margin:auto;padding:72px 20px 64px}
+
+/* ============================================================
+   3. PIEZAS COMUNES
+   ============================================================ */
+.panel{background:var(--nieve);color:var(--tinta);border-radius:20px;padding:28px;box-shadow:0 14px 34px rgba(5,30,15,.35)}
+.panel h2{font:400 1.55rem/1.15 var(--titulo);color:var(--pino)}
+.btn{
+  min-height:50px;padding:0 20px;border-radius:12px;border:2px solid transparent;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  transition:transform .12s,background .18s,box-shadow .18s;
+}
+.btn:active{transform:translateY(2px) scale(.985)}
+.btn-rojo{background:var(--rojo);color:#fff;box-shadow:0 4px 0 var(--rojo-hondo)}
+.btn-rojo:hover{background:#C92020}
+.btn-rojo:active{box-shadow:0 1px 0 var(--rojo-hondo)}
+.btn-verde{background:var(--pino-claro);color:#fff}
+.btn-verde:hover{background:var(--pino)}
+.btn-linea{background:none;border-color:var(--linea);color:var(--pino)}
+.btn-linea:hover{border-color:var(--pino-claro)}
+.btn-nieve{background:var(--nieve);color:var(--pino)}
+.btn-nieve:hover{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+.btn-fantasma{background:none;border-color:rgba(255,253,249,.5);color:var(--nieve)}
+.btn-fantasma:hover{background:rgba(255,255,255,.12)}
+.btn-grande{min-height:64px;font-size:1.3rem;padding:0 36px;border-radius:16px}
+.aviso{border-left:5px solid var(--oro);background:#FEF3DF;color:#5B3305;border-radius:8px;padding:12px 14px;font-size:.96rem;text-align:left}
+
+/* ============================================================
+   4. APARTADO PALABRAS
+   ============================================================ */
+.palabras{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:24px;align-items:start}
+.dictado{text-align:center;display:grid;gap:18px;justify-items:center}
+.mic{
+  position:relative;width:136px;height:136px;margin:12px 0 4px;border-radius:50%;border:5px solid var(--nieve);color:#fff;
+  background:var(--rojo);box-shadow:0 0 0 4px var(--rojo),0 12px 24px rgba(143,20,20,.35);
+  display:grid;place-items:center;transition:transform .15s,background .2s;
+}
+.mic:hover{transform:scale(1.04)} .mic:active{transform:scale(.96)}
+.mic .ico{width:58px;height:58px}
+.mic::before,.mic::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--rojo-vivo);opacity:0;pointer-events:none}
+.mic.activo{background:var(--rojo-vivo)}
+.mic.activo::before,.mic.activo::after{animation:pulso 1.8s ease-out infinite}
+.mic.activo::after{animation-delay:.9s}
+.mic:disabled{background:#8B958E;box-shadow:0 0 0 4px #8B958E;cursor:not-allowed;transform:none}
+@keyframes pulso{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.42);opacity:0}}
+.dictado .estado{font-weight:700;font-size:1.15rem;color:var(--pino)}
+.dictado .ayuda{color:var(--tinta-suave);max-width:32ch;font-size:.97rem}
+.provisional{
+  width:100%;min-height:62px;border-radius:12px;border:2px dashed var(--linea);display:grid;place-items:center;padding:8px 14px;
+  font:400 1.35rem/1.2 var(--titulo);color:var(--rojo);overflow-wrap:anywhere;
+}
+.provisional:empty::before{content:attr(data-vacio);font:500 .97rem/1.3 var(--texto);color:var(--tinta-suave)}
+.dictado .aviso{width:100%}
+.manual{width:100%;text-align:left;display:grid;gap:7px}
+.manual label{font-weight:600}
+.manual div{display:flex;gap:8px}
+.campo{
+  flex:1;min-width:0;width:100%;min-height:50px;border:2px solid #9DB0A3;border-radius:12px;background:#fff;padding:0 14px;color:var(--tinta);
+}
+.campo::placeholder{color:#66776B}
+.campo:focus{border-color:var(--pino-claro)}
+
+.lista-cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.lista-cab h2{margin-right:auto}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 24px}
+.fila{display:flex;align-items:center;gap:4px;min-height:58px;border-bottom:1px solid var(--linea)}
+.fila .dibujo{width:36px;font-size:1.45rem;line-height:1;text-align:center;flex:none}
+.fila .dibujo .inicial{
+  display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--rojo);color:#fff;font:400 .95rem/1 var(--titulo);
+}
+.fila .txt{flex:1;min-width:0;font-weight:600;font-size:1.07rem;padding:6px 6px;overflow-wrap:anywhere;line-height:1.25}
+.fila.nueva{animation:entra .9s ease-out}
+@keyframes entra{0%{background:#FCE3B4}100%{background:transparent}}
+.mini{width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--tinta-suave);display:grid;place-items:center;flex:none;transition:background .15s,color .15s}
+.mini:hover{background:#E8EFEA;color:var(--pino)}
+.mini.borrar:hover{background:#FBE4E4;color:var(--rojo)}
+.fila .campo{min-height:44px;font-weight:600}
+.vacio{text-align:center;padding:38px 12px;display:grid;gap:16px;justify-items:center}
+.vacio p{max-width:40ch;color:var(--tinta-suave)}
+
+/* ============================================================
+   5. APARTADO JUGAR
+   ============================================================ */
+.jugar-vacio{max-width:520px;margin:20px auto;text-align:center;display:grid;gap:18px;justify-items:center;padding:44px 28px}
+.mesa{display:grid;grid-template-columns:1fr minmax(280px,350px);gap:32px;align-items:start}
+.centro{display:grid;justify-items:center;gap:18px;min-width:0}
+.progreso{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.15rem;min-height:32px}
+.etiqueta-pausa{background:var(--oro-claro);color:#3D2304;border-radius:99px;padding:3px 14px;font-size:.95rem}
+
+/* La carta: --w define todo su tamaño */
+.carta{
+  --w:clamp(210px,min(74vw,calc((100vh - 370px)/1.42)),380px);
+  width:var(--w);height:calc(var(--w)*1.42);background:var(--nieve);color:var(--tinta);
+  border-radius:calc(var(--w)*.055);padding:calc(var(--w)*.045);box-shadow:0 20px 44px rgba(4,26,13,.5);
+}
+.carta-marco{height:100%;border:3px solid var(--fondo,var(--rojo));border-radius:calc(var(--w)*.028);padding:4px;display:flex;flex-direction:column}
+.ilustracion{
+  flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;border-radius:3px;outline:1.5px solid var(--oro);
+  background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(255,255,255,.1) 0 9deg,transparent 9deg 18deg),var(--fondo,var(--rojo));
+}
+.ilustracion .emoji{font-size:calc(var(--w)*.46);line-height:1.15;filter:drop-shadow(0 6px 8px rgba(0,0,0,.28))}
+.ilustracion svg{width:62%;height:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.28))}
+.palabra{
+  height:calc(var(--w)*.36);display:flex;align-items:center;justify-content:center;text-align:center;
+  font-family:var(--titulo);line-height:1.04;color:var(--tinta);padding:4px 6px 0;overflow:hidden;
+}
+.carta.voltea{animation:voltea .42s cubic-bezier(.2,.8,.3,1.1)}
+@keyframes voltea{0%{transform:perspective(1100px) rotateY(88deg) scale(.94)}100%{transform:none}}
+/* Reverso (pantalla lista) */
+.reverso .ilustracion{height:100%}
+.reverso .titulo-reverso{font:400 calc(var(--w)*.15)/1 var(--titulo);color:var(--nieve);text-align:center;margin-top:14px}
+.reverso .ilustracion>div{display:grid;justify-items:center;width:100%}
+.reverso .ilustracion svg{width:46%}
+
+/* Barra de espera entre palabras */
+.espera{width:clamp(210px,min(74vw,calc((100vh - 370px)/1.42)),380px);height:6px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
+.espera i{display:block;height:100%;width:100%;background:var(--oro-claro);transform:scaleX(0);transform-origin:left}
+.controles{display:grid;grid-template-columns:4fr 5fr;gap:12px;width:min(100%,460px)}
+.controles .btn-rojo{border-color:var(--nieve);box-shadow:none}
+.controles .btn-fantasma{grid-column:1/-1}
+.listo,.fin{display:grid;justify-items:center;gap:16px;text-align:center}
+.listo .btn-rojo,.fin .btn-rojo{border-color:var(--nieve);box-shadow:none}
+.fin h2{font:400 clamp(2rem,6vw,3rem)/1.05 var(--titulo)}
+.fin p,.listo p{max-width:38ch}
+
+.lado{display:grid;gap:20px;min-width:0}
+.lado .panel{padding:22px}
+.historial{margin-top:12px;max-height:46vh;overflow:auto;overscroll-behavior:contain}
+.historial li{display:flex;gap:12px;align-items:baseline;padding:9px 4px;border-bottom:1px solid var(--linea);font-weight:600;font-size:1.05rem;overflow-wrap:anywhere}
+.historial li:last-child{border:0}
+.historial .num{color:var(--tinta-suave);font-size:.88rem;min-width:1.8em;text-align:right;font-variant-numeric:tabular-nums}
+.historial li.actual{color:var(--rojo);font-size:1.2rem;font-weight:700}
+.sin-historial{color:var(--tinta-suave);margin-top:8px}
+summary{cursor:pointer;font-weight:700;color:var(--pino);min-height:32px;display:flex;align-items:center;gap:10px;list-style:none;border-radius:6px}
+summary::-webkit-details-marker{display:none}
+summary .flecha{margin-left:auto;transition:transform .2s}
+details[open] .flecha{transform:rotate(180deg)}
+.ajuste{display:grid;gap:6px;margin-top:16px}
+.ajuste label{display:flex;justify-content:space-between;font-weight:600;gap:12px}
+.ajuste output{color:var(--rojo);font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;accent-color:var(--rojo);margin:0;cursor:pointer}
+.ajuste select{min-height:46px;border:2px solid #9DB0A3;border-radius:10px;background:#fff;padding:0 10px;width:100%;color:var(--tinta)}
+
+/* ============================================================
+   6. CUENTA REGRESIVA, CONFIRMACIÓN Y MENSAJES
+   ============================================================ */
+#conteo{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:rgba(9,45,23,.95);color:var(--nieve)}
+#conteo::backdrop{background:none}
+#conteo[open]{display:grid;place-content:center;justify-items:center;gap:34px}
+.esfera{position:relative;width:min(72vw,54vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 33% 28%,#F26060 0,var(--rojo-vivo) 26%,var(--rojo) 62%,var(--rojo-hondo) 100%);display:grid;place-items:center}
+.esfera::before{content:"";position:absolute;top:-8%;width:18%;height:11%;background:var(--oro-claro);border-radius:8px 8px 3px 3px}
+.esfera::after{content:"";position:absolute;bottom:100%;margin-bottom:8%;width:3px;height:60vh;background:var(--oro-claro)}
+#numero{font:400 min(46vw,34vh)/1 var(--titulo);text-shadow:0 6px 0 rgba(90,8,8,.55)}
+#numero.pop{animation:pop .9s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop{0%{transform:scale(.15);opacity:0}38%{transform:scale(1.14);opacity:1}55%,80%{transform:scale(1);opacity:1}100%{transform:scale(.94);opacity:.85}}
+
+#confirmar{border:0;border-radius:20px;padding:28px;width:min(92vw,420px);background:var(--nieve);color:var(--tinta);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+#confirmar::backdrop{background:rgba(9,45,23,.75)}
+#confirmar h2{font:400 1.5rem/1.15 var(--titulo);color:var(--pino);margin-bottom:8px}
+#confirmar div{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+
+#mensaje{
+  position:fixed;z-index:30;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,24px);opacity:0;visibility:hidden;
+  background:var(--pino-hondo);color:var(--nieve);border:2px solid var(--oro-claro);border-radius:14px;padding:10px 18px;
+  display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);font-weight:600;transition:transform .22s,opacity .22s,visibility .22s;
+}
+#mensaje.ver{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#mensaje button{border:0;background:var(--oro-claro);color:#3D2304;border-radius:9px;font-weight:700;min-height:44px;padding:0 14px;flex:none}
+
+/* ============================================================
+   7. TABLET, MÓVIL Y MOVIMIENTO REDUCIDO
+   ============================================================ */
+@media (max-width:860px){
+  .palabras,.mesa{grid-template-columns:1fr}
+  .historial{max-height:none}
+}
+@media (max-width:640px){
+  /* Al hacer scroll se esconde el título y las pestañas quedan fijas */
+  .cabecera{top:calc(-1*var(--marca-alto) - env(safe-area-inset-top))}
+  .cabecera-int{flex-wrap:wrap;gap:0;padding:0 14px 8px}
+  .marca{height:var(--marca-alto);display:flex;align-items:center;font-size:1.45rem}
+  .tabs{order:3;width:100%} .tab{flex:1;padding:0 8px}
+  .btn-sonido{width:44px;height:44px}
+  main{padding:56px 14px 48px}
+  .panel{padding:20px 18px}
+  .btn{padding:0 14px}
+  .centro{gap:14px}
+  .controles .btn{padding:0 10px;gap:7px}
+}
+@media (max-height:520px) and (min-width:641px){ .cabecera{position:relative} main{padding-top:56px}
+  /* Celular en horizontal: carta a la izquierda, controles a la derecha */
+  #en-juego{grid-template-columns:auto minmax(0,1fr);width:100%;column-gap:28px}
+  #en-juego .carta{grid-row:1/4}
+  #en-juego .espera{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .mic.activo::before{opacity:.8}
+}
+</style>
+</head>
+<body>
+<canvas id="nieve" aria-hidden="true"></canvas>
+
+<!-- Íconos reutilizables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.500" width="6" height="11.500" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.500M8.500 21.500h7"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.500a2.100 2.100 0 0 1 0 3L8.500 19z"/></symbol>
+  <symbol id="i-borrar" viewBox="0 0 24 24"><path d="M4 7h16M9.500 7V4h5v3M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M4.500 12.500l5 5 10-11"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500z" fill="currentColor"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+  <symbol id="i-oir" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18.300 6.200a8 8 0 0 1 0 11.600"/></symbol>
+  <symbol id="i-reinicio" viewBox="0 0 24 24"><path d="M4.500 12a7.500 7.500 0 1 0 2.400-5.500L4 9.200M4 4v5.200h5.200"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M6 9.500l6 6 6-6"/></symbol>
+  <symbol id="i-campana" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21.500h4M12 5V3"/></symbol>
+  <symbol id="i-campana-no" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21.500h4M12 5V3M3 3l18 18"/></symbol>
+</svg>
+
+<header class="cabecera">
+  <div class="cabecera-int">
+    <h1 class="marca">Lotería Navideña</h1>
+    <div class="tabs" role="tablist" aria-label="Apartados">
+      <button class="tab" role="tab" id="tab-palabras" aria-controls="vista-palabras" aria-selected="true">Palabras <span class="cuenta" id="cuenta-tab">0</span></button>
+      <button class="tab" role="tab" id="tab-jugar" aria-controls="vista-jugar" aria-selected="false" tabindex="-1">Jugar</button>
+    </div>
+    <button class="btn-sonido" id="btn-sonido" aria-pressed="true" aria-label="Efectos de sonido" title="Silenciar efectos de sonido">
+      <svg class="ico on"><use href="#i-campana"/></svg><svg class="ico off"><use href="#i-campana-no"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== PALABRAS ==================== -->
+  <section id="vista-palabras" role="tabpanel" aria-labelledby="tab-palabras">
+    <div class="palabras">
+      <div class="panel dictado">
+        <h2>Dicta tus palabras</h2>
+        <button class="mic" id="mic" aria-pressed="false" aria-label="Dictar palabras"><svg class="ico"><use id="mic-ico" href="#i-mic"/></svg></button>
+        <p class="estado" id="mic-estado">Toca para dictar</p>
+        <div class="provisional" id="provisional" data-vacio="Aquí verás lo que vayas diciendo"></div>
+        <p class="ayuda">Haz una pausa breve entre palabras, o di «coma» para separarlas.</p>
+        <div class="aviso" id="mic-aviso" role="alert" hidden></div>
+        <form class="manual" id="form-manual" autocomplete="off">
+          <label for="entrada">O escríbelas</label>
+          <div>
+            <input class="campo" id="entrada" maxlength="600" placeholder="Esfera, Piñata…" enterkeyhint="done">
+            <button class="btn btn-verde">Agregar</button>
+          </div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="lista-cab">
+          <h2 id="contador">0 palabras guardadas</h2>
+          <button class="btn btn-linea" id="vaciar" hidden><svg class="ico"><use href="#i-borrar"/></svg>Vaciar lista</button>
+        </div>
+        <ul class="lista" id="lista"></ul>
+        <div class="vacio" id="lista-vacia">
+          <p>Todavía no hay palabras. Dicta la primera o empieza con una baraja ya hecha y ajústala a tu gusto.</p>
+          <button class="btn btn-linea" id="ejemplo">Usar 24 palabras navideñas</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== JUGAR ==================== -->
+  <section id="vista-jugar" role="tabpanel" aria-labelledby="tab-jugar" hidden>
+    <div class="panel jugar-vacio" id="jugar-vacio">
+      <h2>Falta armar la baraja</h2>
+      <p>Agrega las palabras de tus tablas y vuelve aquí para cantarlas.</p>
+      <button class="btn btn-rojo" id="ir-palabras">Agregar palabras</button>
+    </div>
+
+    <div class="mesa" id="mesa" hidden>
+      <div class="centro">
+        <!-- Lista para iniciar -->
+        <div class="listo" id="listo">
+          <div class="carta reverso"><div class="carta-marco"><div class="ilustracion"><div id="reverso-dibujo"></div></div></div></div>
+          <p id="listo-texto"></p>
+          <button class="btn btn-rojo btn-grande" id="btn-jugar"><svg class="ico"><use href="#i-play"/></svg>Jugar</button>
+        </div>
+        <!-- En juego -->
+        <div class="centro" id="en-juego" hidden>
+          <div class="progreso"><span id="progreso"></span><span class="etiqueta-pausa" id="en-pausa" hidden>En pausa</span></div>
+          <div class="carta" id="carta"><div class="carta-marco">
+            <div class="ilustracion" id="ilustracion" aria-hidden="true"></div>
+            <div class="palabra" id="palabra"></div>
+          </div></div>
+          <div class="espera" aria-hidden="true"><i id="barra"></i></div>
+          <div class="controles">
+            <button class="btn btn-rojo" id="btn-pausa"><svg class="ico"><use id="pausa-ico" href="#i-pausa"/></svg><span id="pausa-txt">Pausar</span></button>
+            <button class="btn btn-nieve" id="btn-repetir"><svg class="ico"><use href="#i-oir"/></svg>Volver a escuchar</button>
+            <button class="btn btn-fantasma" data-reiniciar><svg class="ico"><use href="#i-reinicio"/></svg>Reiniciar juego</button>
+          </div>
+        </div>
+        <!-- Fin -->
+        <div class="fin" id="fin" hidden>
+          <div class="carta reverso" style="--fondo:var(--pino-claro)"><div class="carta-marco"><div class="ilustracion"><span class="emoji" aria-hidden="true">🎉</span></div></div></div>
+          <h2>¡Se acabó la baraja!</h2>
+          <p id="fin-texto"></p>
+          <button class="btn btn-rojo btn-grande" id="btn-otra"><svg class="ico"><use href="#i-reinicio"/></svg>Volver a jugar</button>
+        </div>
+      </div>
+
+      <aside class="lado">
+        <div class="panel">
+          <h2>Ya salieron</h2>
+          <p class="sin-historial" id="sin-historial">Las palabras cantadas aparecerán aquí, la más reciente arriba.</p>
+          <ol class="historial" id="historial" tabindex="0" aria-label="Palabras cantadas, la más reciente primero" hidden></ol>
+        </div>
+        <details class="panel" id="ajustes">
+          <summary>Ajustes de la voz <svg class="ico flecha"><use href="#i-flecha"/></svg></summary>
+          <div class="ajuste"><label for="a-espera">Espera entre palabras <output id="o-espera"></output></label><input type="range" id="a-espera" min="0.5" max="10" step="0.5"></div>
+          <div class="ajuste"><label for="a-vel">Velocidad de la voz <output id="o-vel"></output></label><input type="range" id="a-vel" min="0.6" max="1.4" step="0.1"></div>
+          <div class="ajuste"><label for="a-voz">Voz</label><select id="a-voz"></select></div>
+        </details>
+        <div class="aviso" id="voz-aviso" role="status" hidden></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="conteo" aria-label="Cuenta regresiva">
+  <div class="esfera"><span id="numero" role="status">5</span></div>
+  <button class="btn btn-fantasma" id="cancelar-conteo">Cancelar</button>
+</dialog>
+
+<dialog id="confirmar" aria-labelledby="conf-t">
+  <h2 id="conf-t">¿Vaciar la lista?</h2>
+  <p id="conf-p"></p>
+  <div><button class="btn btn-linea" id="conf-no">Conservar</button><button class="btn btn-rojo" id="conf-si">Vaciar lista</button></div>
+</dialog>
+
+<div id="mensaje"><span id="mensaje-txt" role="status"></span><button id="mensaje-btn" hidden></button></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ============================================================
+   A. ALMACENAMIENTO
+   Si el navegador bloquea localStorage, la app sigue en memoria.
+   ============================================================ */
+const Almacen = {
+  leer(clave, porDefecto) {
+    try { const v = JSON.parse(localStorage.getItem(clave)); return v ?? porDefecto; } catch { return porDefecto; }
+  },
+  guardar(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); } catch {} }
+};
+const CLAVE_PALABRAS = 'loteria-navidena.palabras';
+const CLAVE_AJUSTES  = 'loteria-navidena.ajustes';
+
+// Valores por defecto: espera en segundos, velocidad 1 = normal
+const ajustes = Object.assign({ espera: 2, velocidad: 1, voz: '', efectos: true }, Almacen.leer(CLAVE_AJUSTES, {}));
+const guardarAjustes = () => Almacen.guardar(CLAVE_AJUSTES, ajustes);
+
+/* ============================================================
+   B. EFECTOS DE SONIDO (Web Audio API, sin archivos)
+   Cada efecto combina notas: nota(frecuencia, inicio, duración, volumen, onda)
+   ============================================================ */
+const Sonido = {
+  ctx: null, salida: null,
+
+  // Se llama dentro de un clic: los navegadores exigen un gesto para sonar
+  desbloquear() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!this.ctx) {
+      try {
+        this.ctx = new AC();
+        this.salida = this.ctx.createGain();
+        this.salida.gain.value = 0.55;               // volumen general de los efectos
+        this.salida.connect(this.ctx.destination);
+      } catch { this.ctx = null; return; }
+    }
+    // iOS puede dejarlo en "suspended" o "interrupted"
+    if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+  },
+
+  listo() { if (!ajustes.efectos || !this.ctx) return false; this.desbloquear(); return true; },
+
+  nota(frec, inicio, dur, vol, onda = 'sine') {
+    const t = this.ctx.currentTime + inicio;
+    const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+    osc.type = onda; osc.frequency.value = frec;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.006);       // ataque rápido
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);      // decaimiento suave
+    osc.connect(g).connect(this.salida);
+    osc.start(t); osc.stop(t + dur + 0.02);
+  },
+
+  // Una campana real = fundamental + parciales agudos que se apagan antes
+  campana(frec, inicio = 0, vol = 0.4) {
+    this.nota(frec,        inicio, 1.3, vol, 'triangle');
+    this.nota(frec * 2.01, inicio, 0.8, vol * 0.40);
+    this.nota(frec * 3.02, inicio, 0.45, vol * 0.22);
+    this.nota(frec * 5.40, inicio, 0.2, vol * 0.10);
+  },
+
+  conteo(n) {
+    if (!this.listo()) return;
+    if (n > 1) this.campana(1046.5);                            // 5, 4, 3, 2 → Do6
+    else { this.campana(1568); this.campana(2093, 0.11, 0.3); } // 1 → Sol6 + Do7
+  },
+
+  // "Volteo": soplido de ruido filtrado + pop que sube de tono
+  carta() {
+    if (!this.listo()) return;
+    const c = this.ctx, t = c.currentTime, dur = 0.09;
+    const buf = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const ruido = c.createBufferSource(), filtro = c.createBiquadFilter(), g = c.createGain();
+    ruido.buffer = buf; filtro.type = 'bandpass'; filtro.frequency.value = 2400; g.gain.value = 0.35;
+    ruido.connect(filtro).connect(g).connect(this.salida); ruido.start(t);
+
+    const osc = c.createOscillator(), gp = c.createGain();
+    osc.frequency.setValueAtTime(280, t + 0.05);
+    osc.frequency.exponentialRampToValueAtTime(720, t + 0.13);
+    gp.gain.setValueAtTime(0.0001, t);
+    gp.gain.setValueAtTime(0.4, t + 0.05);
+    gp.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    osc.connect(gp).connect(this.salida); osc.start(t + 0.05); osc.stop(t + 0.2);
+  },
+
+  // Arpegio de Do mayor: Do, Mi, Sol, Do, Mi + acorde final
+  fanfarria() {
+    if (!this.listo()) return;
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.campana(f, i * 0.14, 0.34));
+    [523.25, 783.99, 1046.5].forEach(f => this.nota(f, 0.72, 1.6, 0.16, 'triangle'));
+  },
+
+  ding() { if (this.listo()) { this.nota(1318.5, 0, 0.35, 0.13); this.nota(1975.5, 0.06, 0.4, 0.08); } }
+};
+
+/* ============================================================
+   C. LOCUTOR (SpeechSynthesis)
+   Voz.hablar(texto, alTerminar) avisa UNA sola vez cuando la voz
+   termina (evento onend). De ahí se cuentan los segundos de espera.
+   ============================================================ */
+const Voz = {
+  api: 'speechSynthesis' in window ? window.speechSynthesis : null,
+  voces: [], turno: 0, actual: null, relojes: [],
+
+  cargar() {
+    if (!this.api) return;
+    const leng = v => v.lang.replace('_', '-').toLowerCase();
+    const puntos = v => {
+      const l = leng(v), n = v.name.toLowerCase();
+      let p = l === 'es-mx' ? 100 : (l === 'es-us' || l === 'es-419') ? 80 : l === 'es-es' ? 50 : 60;
+      if (/natural|neural|premium|enhanced|mejorad/.test(n)) p += 15;
+      else if (/google|siri|paulina/.test(n)) p += 8;
+      return p;
+    };
+    this.voces = this.api.getVoices().filter(v => /^es\b/.test(leng(v))).sort((a, b) => puntos(b) - puntos(a));
+    pintarVoces();
+  },
+
+  elegida() { return this.voces.find(v => v.voiceURI === ajustes.voz) || this.voces[0] || null; },
+
+  // iOS y Android solo permiten hablar si la primera locución nace de un clic
+  desbloquear() {
+    if (!this.api) return;
+    try { this.api.cancel(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'es-MX'; this.api.speak(u); } catch {}
+  },
+
+  callar() {
+    this.turno++;                                   // invalida eventos de la locución anterior
+    this.relojes.forEach(clearTimeout); this.relojes = [];
+    this.actual = null;
+    if (this.api) this.api.cancel();
+  },
+
+  hablar(texto, alTerminar = () => {}) {
+    this.callar();
+    const turno = this.turno;
+    const reloj = (fn, ms) => this.relojes.push(setTimeout(() => turno === this.turno && fn(), ms));
+    let hecho = false;
+    const terminar = () => {
+      if (hecho || turno !== this.turno) return;    // ignora onend repetidos o de una voz cancelada
+      hecho = true; alTerminar();
+    };
+    // Sin voz disponible: el juego sigue en modo visual con un tiempo de lectura
+    const sinVoz = msg => { if (msg) avisoVoz(msg); reloj(terminar, 1500); };
+
+    if (!this.api) return sinVoz('Este navegador no puede leer en voz alta. Las palabras seguirán apareciendo en pantalla.');
+
+    const u = new SpeechSynthesisUtterance(texto);
+    const v = this.elegida();
+    if (v) u.voice = v;
+    u.lang = v ? v.lang.replace('_', '-') : 'es-MX';
+    u.rate = ajustes.velocidad;
+    let inicio = false;
+    u.onstart = () => { inicio = true; if (turno === this.turno) avisoVoz(''); };
+    u.onend = terminar;
+    u.onerror = e => { if (turno === this.turno && !hecho) sinVoz(e.error === 'interrupted' || e.error === 'canceled' ? '' : 'La voz no respondió. Revisa el volumen o elige otra voz en los ajustes.'); };
+    this.actual = u;                                // referencia viva: Chrome pierde onend si se libera
+
+    // Pequeña pausa: Safari y Chrome ignoran speak() pegado a cancel()
+    reloj(() => { this.api.resume(); this.api.speak(u); }, 60);
+
+    // Vigilante: algunos móviles nunca disparan onend. Solo actúa si el motor ya no habla.
+    const vigilar = () => {
+      if (hecho) return;
+      if (inicio && !this.api.speaking) return terminar();
+      if (!inicio) { this.api.cancel(); return sinVoz('La voz no respondió. Revisa el volumen o elige otra voz en los ajustes.'); }
+      reloj(vigilar, 1000);
+    };
+    reloj(vigilar, 6000);
+  }
+};
+
+/* ============================================================
+   D. PALABRAS: lista, duplicados, edición
+   ============================================================ */
+const EJEMPLO = ['Nacimiento','Esfera','Piñata','Estrella','Árbol de Navidad','Nochebuena','Reno','Santa Claus','Muñeco de nieve','Regalo','Vela','Campana','Ángel','Ponche','Tamal','Galleta','Pavo','Trineo','Copo de nieve','Reyes Magos','Villancico','Duende','Bufanda','Posada'];
+
+// Dibujo de la carta según la palabra. Agrega las tuyas en minúsculas y sin acentos.
+const DIBUJOS = {
+  arbol:'🎄', pino:'🌲', 'piñata':'🪅', estrella:'⭐', nochebuena:'🌺', flor:'🌺', reno:'🦌', rodolfo:'🦌', venado:'🦌',
+  santa:'🎅', 'papa noel':'🎅', 'muñeco':'⛄', regalo:'🎁', vela:'🕯️', campana:'🔔', cascabel:'🔔', angel:'👼', ponche:'🍵', tamal:'🫔',
+  galleta:'🍪', jengibre:'🍪', pavo:'🦃', trineo:'🛷', copo:'❄️', nieve:'❄️', reyes:'👑', rey:'👑', mago:'👑', villancico:'🎶', cancion:'🎶', musica:'🎶',
+  duende:'🧝', bufanda:'🧣', guante:'🧤', calcetin:'🧦', calceta:'🧦', gorro:'🎅', posada:'🏠', casa:'🏠', camello:'🐫', oveja:'🐑', borrego:'🐑',
+  chocolate:'☕', cafe:'☕', luz:'💡', luces:'💡', foco:'💡', juguete:'🧸', oso:'🧸', brindis:'🥂', sidra:'🍾', manzana:'🍎', uva:'🍇', mandarina:'🍊',
+  cacahuate:'🥜', chimenea:'🔥', fogata:'🔥', pastel:'🎂', luna:'🌙', noche:'🌙', dulce:'🍬', caramelo:'🍬', carta:'✉️', 'moño':'🎀', familia:'❤️', amor:'❤️',
+  paz:'🕊️', paloma:'🕊️', perro:'🐶', gato:'🐱', 'pingüino':'🐧', pinguino:'🐧', cohete:'🎆', pirotecnia:'🎆', tren:'🚂', tambor:'🥁', guitarra:'🎸', corazon:'❤️', vino:'🍷', pan:'🍞', pollo:'🍗', pierna:'🍖'
+};
+
+// Compara sin mayúsculas ni acentos. La ñ se respeta porque es otra letra.
+const normalizar = s => s.toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'ñ').replace(/\s+/g, ' ').trim();
+
+function dibujoDe(palabra) {
+  const n = normalizar(palabra);
+  if (DIBUJOS[n]) return DIBUJOS[n];
+  for (const t of n.split(' ')) {
+    const d = DIBUJOS[t] || DIBUJOS[t.replace(/s$/, '')] || DIBUJOS[t.replace(/es$/, '')];
+    if (d) return d;
+  }
+  return null;
+}
+// Si no hay dibujo, la carta muestra una esfera con la inicial
+const esferaSVG = letra => `<svg viewBox="0 0 120 140" aria-hidden="true"><path d="M60 16V4" stroke="#FBBF4B" stroke-width="3"/><rect x="48" y="14" width="24" height="15" rx="4" fill="#FBBF4B"/><circle cx="60" cy="82" r="54" fill="#FFFDF9"/><path d="M7 72q13 11 26.500 0t26.500 0 26.500 0 26.500 0V92q-13 11-26.500 0t-26.500 0-26.500 0T7 92z" fill="#FBBF4B" opacity=".45"/><text x="60" y="103" text-anchor="middle" font-family="Caprasimo,Georgia,serif" font-size="60" fill="#8F1414">${letra}</text></svg>`;
+const inicialDe = p => (p.match(/[\p{L}\p{N}]/u) || ['★'])[0].toUpperCase();
+
+let palabras = (() => {
+  const v = Almacen.leer(CLAVE_PALABRAS, []);
+  return Array.isArray(v) ? v.filter(p => typeof p === 'string' && p.trim()) : [];
+})();
+let editando = -1, recienAgregadas = new Set();
+
+const limpiar = s => {
+  s = s.replace(/\s+/g, ' ').replace(/^[\s.,;:¡!¿?"«»-]+|[\s.,;:¡!¿?"«»-]+$/g, '').slice(0, 40).trim();
+  return s ? s[0].toLocaleUpperCase('es') + s.slice(1) : '';
+};
+const separar = s => s.split(/[,;\n]|\.(?=\s|$)|(?:^|\s)coma(?=\s|$)/i).map(limpiar).filter(Boolean);
+const existe = (p, salvo = -1) => palabras.findIndex((x, i) => i !== salvo && normalizar(x) === normalizar(p));
+
+function agregar(lista) {
+  const nuevas = [], repetidas = [];
+  for (const p of lista) {
+    if (existe(p) >= 0) repetidas.push(p);
+    else { palabras.push(p); nuevas.push(p); }
+  }
+  if (nuevas.length) {
+    recienAgregadas = new Set(nuevas);
+    // Si se estaba editando una fila, su índice no cambia porque agregamos al final
+    guardarPalabras(); Sonido.ding();
+  }
+  return { nuevas, repetidas };
+}
+function avisarRepetidas(rep) {
+  if (rep.length) mensaje(rep.length === 1 ? `«${rep[0]}» ya está en la lista` : `${rep.length} palabras ya estaban en la lista`);
+}
+function guardarPalabras() { Almacen.guardar(CLAVE_PALABRAS, palabras); pintarLista(); pintarJuego(); }
+
+const el = (tag, props = {}, ...hijos) => { const e = Object.assign(document.createElement(tag), props); e.append(...hijos); return e; };
+const icono = id => { const t = document.createElement('template'); t.innerHTML = `<svg class="ico"><use href="#${id}"/></svg>`; return t.content.firstChild; };
+const botonMini = (ico, texto, fn, clase = '') => { const b = el('button', { type: 'button', className: 'mini ' + clase, title: texto, onclick: fn }, icono(ico)); b.setAttribute('aria-label', texto); return b; };
+
+function pintarLista() {
+  const n = palabras.length;
+  $('contador').textContent = n === 1 ? '1 palabra guardada' : `${n} palabras guardadas`;
+  $('cuenta-tab').textContent = n;
+  $('vaciar').hidden = !n; $('lista-vacia').hidden = !!n;
+  // Conserva lo escrito si llega una palabra dictada mientras se edita otra
+  const abierto = document.querySelector('.fila .campo'), borrador = abierto ? abierto.value : null;
+  // La más nueva arriba, para ver al instante lo que se acaba de dictar
+  $('lista').replaceChildren(...palabras.map((p, i) => i === editando ? filaEdicion(p, i, borrador) : fila(p, i)).reverse());
+  if (editando >= 0) document.querySelector('.fila .campo')?.focus();
+  recienAgregadas = new Set();
+}
+function fila(p, i) {
+  const d = dibujoDe(p);
+  const dib = el('span', { className: 'dibujo' }, d || el('span', { className: 'inicial', textContent: inicialDe(p) }));
+  dib.setAttribute('aria-hidden', 'true');
+  return el('li', { className: 'fila' + (recienAgregadas.has(p) ? ' nueva' : '') }, dib,
+    el('span', { className: 'txt', textContent: p }),
+    botonMini('i-editar', `Editar ${p}`, () => { editando = i; pintarLista(); document.querySelector('.fila .campo')?.select(); }),
+    botonMini('i-borrar', `Eliminar ${p}`, () => eliminar(i), 'borrar'));
+}
+function filaEdicion(p, i, borrador) {
+  const inp = el('input', { className: 'campo', value: borrador ?? p, maxLength: 40 });
+  inp.setAttribute('aria-label', `Editar ${p}`);
+  const cerrar = () => { editando = -1; inp.remove(); pintarLista(); document.querySelector(`[aria-label="Editar ${CSS.escape(palabras[i] || '')}"]`)?.focus(); };
+  const guardar = () => {
+    const v = limpiar(inp.value);
+    if (!v) return mensaje('Escribe una palabra o elimínala de la lista');
+    if (existe(v, i) >= 0) return mensaje(`«${v}» ya está en la lista`);
+    palabras[i] = v; Almacen.guardar(CLAVE_PALABRAS, palabras); cerrar(); pintarJuego();
+  };
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); guardar(); } else if (e.key === 'Escape') cerrar(); };
+  return el('li', { className: 'fila' }, inp, botonMini('i-ok', 'Guardar cambio', guardar), botonMini('i-x', 'Cancelar edición', cerrar));
+}
+function eliminar(i) {
+  const [p] = palabras.splice(i, 1);
+  if (editando === i) { document.querySelector('.fila .campo')?.remove(); editando = -1; }
+  else if (editando > i) editando--;
+  guardarPalabras(); $('contador').tabIndex = -1; $('contador').focus({ preventScroll: true });
+  mensaje(`«${p}» eliminada`, 'Deshacer', () => { if (existe(p) < 0) { palabras.splice(i, 0, p); if (editando >= i) editando++; guardarPalabras(); } });
+}
+
+$('form-manual').onsubmit = e => {
+  e.preventDefault(); Sonido.desbloquear();
+  const r = agregar(separar($('entrada').value));
+  avisarRepetidas(r.repetidas);
+  if (r.nuevas.length) $('entrada').value = '';
+  $('entrada').focus();
+};
+$('ejemplo').onclick = () => { Sonido.desbloquear(); agregar(EJEMPLO); };
+$('vaciar').onclick = () => {
+  $('conf-p').textContent = palabras.length === 1 ? 'Se borrará la palabra guardada.' : `Se borrarán las ${palabras.length} palabras guardadas.`;
+  $('confirmar').showModal(); $('conf-no').focus();
+};
+$('conf-no').onclick = () => $('confirmar').close();
+$('conf-si').onclick = () => { $('confirmar').close(); editando = -1; palabras = []; guardarPalabras(); mensaje('Lista vacía'); };
+
+/* ============================================================
+   E. DICTADO (SpeechRecognition)
+   ============================================================ */
+const Dictado = {
+  API: window.SpeechRecognition || window.webkitSpeechRecognition,
+  rec: null, activo: false, idioma: 'es-MX', arranque: 0, fallos: 0, reloj: 0, ultima: { t: 0, txt: '' },
+  // En Android el modo continuo repite resultados: ahí se reinicia tras cada frase
+  android: /android/i.test(navigator.userAgent),
+
+  iniciar() {
+    if (!this.API || this.activo) return;
+    this.activo = true; this.fallos = 0; avisoMic(''); this.pintar(); this.escuchar();
+  },
+  detener() {
+    if (!this.activo) return;
+    this.activo = false; clearTimeout(this.reloj);
+    try { this.rec?.stop(); } catch {}              // stop() todavía entrega la última palabra
+    this.pintar();
+  },
+  escuchar() {
+    const r = this.rec = new this.API();
+    r.lang = this.idioma; r.continuous = !this.android; r.interimResults = true; r.maxAlternatives = 1;
+    this.arranque = Date.now();
+    r.onresult = e => {
+      let provisional = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const txt = e.results[i][0].transcript;
+        if (e.results[i].isFinal) this.recibir(txt); else provisional += txt;
+      }
+      $('provisional').textContent = provisional.trim();
+      this.fallos = 0;
+    };
+    r.onerror = e => this.error(e.error);
+    // El navegador corta la escucha tras un silencio: si sigue activo, se reanuda sola
+    r.onend = () => {
+      if (r !== this.rec) return;
+      $('provisional').textContent = '';
+      if (!this.activo) return;
+      if (Date.now() - this.arranque < 1000) this.fallos++;
+      if (this.fallos > 5) { this.detener(); return avisoMic('El dictado se interrumpe una y otra vez. Vuelve a intentarlo o escribe las palabras.'); }
+      this.reloj = setTimeout(() => this.activo && this.escuchar(), 150 + this.fallos * 300);
+    };
+    try { r.start(); } catch { this.detener(); avisoMic('No se pudo iniciar el dictado. Vuelve a intentarlo o escribe las palabras.'); }
+  },
+  recibir(txt) {
+    const lista = separar(txt);
+    if (!lista.length) return;
+    // Descarta el eco: algunos móviles entregan dos veces el mismo resultado
+    const n = normalizar(txt);
+    if (n === this.ultima.txt && Date.now() - this.ultima.t < 1500) return;
+    this.ultima = { t: Date.now(), txt: n };
+    const { nuevas, repetidas } = agregar(lista);
+    avisarRepetidas(repetidas);
+    // "esfera piñata reno" dicho de corrido: se ofrece separarlo
+    const p = nuevas.length === 1 ? nuevas[0] : '', partes = p.split(' ');
+    if (partes.length >= 3 && !/ (de|del|la|el|los|las|con|y|a|al|en|para) /i.test(p))
+      mensaje(`Se agregó «${p}»`, 'Separar', () => {
+        const i = palabras.indexOf(p); if (i < 0) return;
+        palabras.splice(i, 1);
+        if (editando === i) editando = -1; else if (editando > i) editando--;
+        agregar(partes.map(limpiar).filter(Boolean)); guardarPalabras();
+      });
+  },
+  error(tipo) {
+    if (tipo === 'no-speech' || tipo === 'aborted') return;         // silencio normal: onend reanuda
+    if (tipo === 'language-not-supported' && this.idioma === 'es-MX') { this.idioma = 'es-ES'; return; }
+    const textos = {
+      'not-allowed': 'El micrófono está bloqueado. Permítelo en el candado de la barra de direcciones y vuelve a tocar el botón. Mientras tanto puedes escribir las palabras.',
+      'service-not-allowed': 'Este navegador o esta vista no permite el dictado. Abre la página en Chrome, Edge o Safari, o escribe las palabras.',
+      'audio-capture': 'No se encontró un micrófono. Conecta uno o escribe las palabras.',
+      'network': 'El dictado necesita internet y no hubo respuesta. Revisa tu conexión o escribe las palabras.',
+      'language-not-supported': 'El dictado en español no está disponible aquí. Escribe las palabras.'
+    };
+    this.detener();
+    avisoMic(textos[tipo] || 'El dictado se detuvo. Vuelve a intentarlo o escribe las palabras.');
+  },
+  pintar() {
+    const a = this.activo;
+    $('mic').classList.toggle('activo', a);
+    $('mic').setAttribute('aria-pressed', a);
+    $('mic-ico').setAttribute('href', a ? '#i-stop' : '#i-mic');
+    $('mic-estado').textContent = a ? 'Escuchando. Toca para terminar' : 'Toca para dictar';
+    $('provisional').dataset.vacio = a ? 'Di una palabra, por ejemplo «Esfera»' : 'Aquí verás lo que vayas diciendo';
+  }
+};
+function avisoMic(t) { $('mic-aviso').textContent = t; $('mic-aviso').hidden = !t; }
+$('mic').onclick = () => { Sonido.desbloquear(); Dictado.activo ? Dictado.detener() : Dictado.iniciar(); };
+if (!Dictado.API) {
+  $('mic').disabled = true;
+  $('mic-estado').textContent = 'Dictado no disponible';
+  avisoMic('Este navegador no reconoce voz. Escribe las palabras abajo, o abre la página en Chrome, Edge o Safari para dictarlas.');
+}
+
+/* ============================================================
+   F. MOTOR DEL JUEGO
+   estado: 'listo' → 'conteo' → 'jugando' ⇄ 'pausa' → 'fin'
+   Flujo por palabra: sonido de carta → voz → onend → espera → siguiente
+   ============================================================ */
+const juego = { estado: 'listo', mazo: [], pos: -1, oida: false, reloj: 0, animacion: null };
+
+function barajar(lista) {                            // Fisher-Yates: sin repetir y sin sesgo
+  const m = [...lista];
+  for (let i = m.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; }
+  return m;
+}
+function detenerPendientes() {
+  clearTimeout(juego.reloj); Voz.callar();
+  juego.animacion?.cancel(); juego.animacion = null;
+}
+
+function empezar() {
+  if (!palabras.length) return pintarJuego();
+  Sonido.desbloquear(); Voz.desbloquear();           // ambos dentro del clic del usuario
+  Dictado.detener(); clearTimeout(juego.reloj);
+  Object.assign(juego, { estado: 'conteo', mazo: barajar(palabras), pos: -1 });
+  pintarJuego();
+  scrollTo(0, 0);
+  $('conteo').showModal();
+  mantenerPantalla(true);
+  let n = 5;
+  const tic = () => {
+    if (n === 0) { juego.estado = 'jugando'; $('conteo').close(); siguiente(); $('btn-pausa').focus({ preventScroll: true }); return; }
+    const e = $('numero');
+    e.textContent = n; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop');
+    Sonido.conteo(n); n--;
+    juego.reloj = setTimeout(tic, 1000);
+  };
+  tic();
+}
+
+function siguiente() {
+  if (juego.pos + 1 >= juego.mazo.length) return terminarJuego();
+  juego.pos++; juego.oida = false;
+  pintarJuego(); pintarCarta(true);
+  Sonido.carta();
+  juego.reloj = setTimeout(cantar, 350);             // deja oír la carta antes de la voz
+}
+
+function cantar() {
+  detenerPendientes();
+  Voz.hablar(juego.mazo[juego.pos], () => {          // ← se ejecuta en el onend de la voz
+    juego.oida = true;
+    if (juego.estado === 'jugando') esperar();       // en pausa solo se escucha, no avanza
+  });
+}
+
+// La espera arranca cuando la voz ya terminó, nunca antes
+function esperar() {
+  const ms = ajustes.espera * 1000;
+  juego.animacion = $('barra').animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], ms);
+  juego.reloj = setTimeout(siguiente, ms);
+}
+
+function pausar(aviso) {
+  if (juego.estado !== 'jugando') return;
+  juego.estado = 'pausa'; detenerPendientes(); pintarJuego(); mantenerPantalla(false);
+  if (aviso) mensaje(aviso);
+}
+function reanudar() {
+  Sonido.desbloquear();
+  juego.estado = 'jugando'; detenerPendientes(); pintarJuego(); mantenerPantalla(true);
+  juego.oida ? esperar() : cantar();                 // si la voz se cortó, repite la palabra
+}
+function reiniciar() {
+  detenerPendientes();
+  Object.assign(juego, { estado: 'listo', mazo: [], pos: -1 });
+  if ($('conteo').open) $('conteo').close();
+  mantenerPantalla(false); pintarJuego();
+  if (palabras.length) $('btn-jugar').focus({ preventScroll: true });
+}
+function terminarJuego() {
+  detenerPendientes();
+  juego.estado = 'fin'; pintarJuego(); mantenerPantalla(false);
+  Sonido.fanfarria(); Nieve.festejar();
+  juego.reloj = setTimeout(() => Voz.hablar('¡Se acabó la baraja! Ya salieron todas las palabras.'), ajustes.efectos ? 1700 : 300);
+  $('btn-otra').focus({ preventScroll: true });
+}
+
+function pintarJuego() {
+  const { estado, mazo, pos } = juego, enCurso = estado === 'jugando' || estado === 'pausa';
+  const sinBaraja = !palabras.length && !enCurso && estado !== 'fin';
+  $('jugar-vacio').hidden = !sinBaraja; $('mesa').hidden = sinBaraja;
+  $('listo').hidden = enCurso || estado === 'fin'; $('en-juego').hidden = !enCurso; $('fin').hidden = estado !== 'fin';
+  $('listo-texto').textContent = palabras.length === 1 ? 'La baraja tiene 1 palabra.' : `La baraja tiene ${palabras.length} palabras. Se barajan al empezar y ninguna se repite.`;
+  $('fin-texto').textContent = mazo.length === 1 ? 'Salió la única palabra.' : `Salieron las ${mazo.length} palabras.`;
+  $('progreso').textContent = `Palabra ${pos + 1} de ${mazo.length}`;
+  const p = estado === 'pausa';
+  $('en-pausa').hidden = !p;
+  $('pausa-txt').textContent = p ? 'Reanudar' : 'Pausar';
+  $('pausa-ico').setAttribute('href', p ? '#i-play' : '#i-pausa');
+  // Historial: la más reciente arriba
+  const salidas = mazo.slice(0, pos + 1);
+  $('sin-historial').hidden = !!salidas.length; $('historial').hidden = !salidas.length;
+  $('historial').replaceChildren(...salidas.map((w, i) =>
+    el('li', { className: i === pos && enCurso ? 'actual' : '' }, el('span', { className: 'num', textContent: i + 1 }), w)).reverse());
+}
+
+const FONDOS = ['var(--rojo)', 'var(--pino-claro)', '#B45309'];
+function pintarCarta(voltear) {
+  const w = juego.mazo[juego.pos]; if (!w) return;
+  const d = dibujoDe(w);
+  $('carta').style.setProperty('--fondo', FONDOS[juego.pos % FONDOS.length]);
+  $('ilustracion').replaceChildren();
+  if (d) $('ilustracion').append(el('span', { className: 'emoji', textContent: d }));
+  else $('ilustracion').innerHTML = esferaSVG(inicialDe(w)); // solo una letra o número: seguro
+  $('palabra').textContent = w; ajustarTexto();
+  if (voltear) { const c = $('carta'); c.classList.remove('voltea'); void c.offsetWidth; c.classList.add('voltea'); }
+}
+// Reduce la letra hasta que la palabra quepa en la carta
+function ajustarTexto() {
+  const e = $('palabra'); if (!e.clientHeight) return;
+  e.style.overflowWrap = 'normal';
+  let t = Math.round($('carta').offsetWidth * 0.19);
+  do { e.style.fontSize = t + 'px'; } while ((e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight) && --t > 15);
+  if (t <= 15) e.style.overflowWrap = 'anywhere';
+}
+addEventListener('resize', ajustarTexto);
+document.fonts?.ready.then(ajustarTexto);
+
+$('btn-jugar').onclick = $('btn-otra').onclick = empezar;
+$('btn-pausa').onclick = () => juego.estado === 'pausa' ? reanudar() : pausar();
+$('btn-repetir').onclick = () => { Sonido.desbloquear(); cantar(); };
+document.querySelector('[data-reiniciar]').onclick = reiniciar;
+$('cancelar-conteo').onclick = reiniciar;
+$('conteo').oncancel = e => { e.preventDefault(); reiniciar(); };
+$('ir-palabras').onclick = () => { verVista('palabras'); $('tab-palabras').focus(); };
+
+// Evita que el celular se bloquee a media partida (si el navegador lo permite)
+let candado = null;
+async function mantenerPantalla(si) {
+  try {
+    if (si && !candado) { candado = await navigator.wakeLock?.request('screen') ?? null; candado?.addEventListener('release', () => candado = null); }
+    else if (!si && candado) { await candado.release(); candado = null; }
+  } catch {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    Dictado.detener();
+    if (juego.estado === 'conteo') reiniciar(); else pausar('El juego quedó en pausa');
+  }
+});
+addEventListener('pagehide', () => Voz.callar());
+
+/* ============================================================
+   G. NAVEGACIÓN, AJUSTES Y MENSAJES
+   ============================================================ */
+function verVista(v) {
+  for (const n of ['palabras', 'jugar']) {
+    const s = n === v;
+    $('vista-' + n).hidden = !s; $('tab-' + n).setAttribute('aria-selected', s); $('tab-' + n).tabIndex = s ? 0 : -1;
+  }
+  if (v === 'jugar') { Dictado.detener(); ajustarTexto(); }
+  else if (juego.estado === 'fin') { detenerPendientes(); }
+  else pausar('El juego quedó en pausa');
+  scrollTo(0, 0);
+}
+$('tab-palabras').onclick = () => verVista('palabras');
+$('tab-jugar').onclick = () => verVista('jugar');
+document.querySelector('.tabs').onkeydown = e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const v = $('vista-jugar').hidden ? 'jugar' : 'palabras'; verVista(v); $('tab-' + v).focus();
+};
+
+function pintarSonido() {
+  const b = $('btn-sonido'); b.setAttribute('aria-pressed', ajustes.efectos);
+  b.title = ajustes.efectos ? 'Silenciar efectos de sonido' : 'Activar efectos de sonido';
+}
+$('btn-sonido').onclick = () => {
+  ajustes.efectos = !ajustes.efectos; guardarAjustes(); pintarSonido(); Sonido.desbloquear();
+  if (ajustes.efectos) Sonido.ding();
+  mensaje(ajustes.efectos ? 'Efectos de sonido activados' : 'Efectos de sonido silenciados');
+};
+
+function pintarAjustes() {
+  $('a-espera').value = ajustes.espera; $('o-espera').textContent = `${ajustes.espera} s`;
+  $('a-vel').value = ajustes.velocidad; $('o-vel').textContent = `${Number(ajustes.velocidad).toFixed(1)}×`;
+}
+$('a-espera').oninput = e => { ajustes.espera = +e.target.value; guardarAjustes(); pintarAjustes(); };
+$('a-vel').oninput = e => { ajustes.velocidad = +e.target.value; guardarAjustes(); pintarAjustes(); };
+$('a-voz').onchange = e => { ajustes.voz = e.target.value; guardarAjustes(); };
+function pintarVoces() {
+  const s = $('a-voz');
+  s.replaceChildren(...(Voz.voces.length ? Voz.voces.map(v => new Option(`${v.name} (${v.lang})`, v.voiceURI)) : [new Option('Voz predeterminada del dispositivo', '')]));
+  s.value = Voz.elegida()?.voiceURI ?? ''; s.disabled = !Voz.voces.length;
+}
+function avisoVoz(t) { $('voz-aviso').textContent = t; $('voz-aviso').hidden = !t; }
+
+let relojMensaje = 0;
+function mensaje(texto, accion, fn) {
+  $('mensaje-txt').textContent = texto;
+  const b = $('mensaje-btn'); b.hidden = !accion; b.textContent = accion || '';
+  b.onclick = () => { $('mensaje').classList.remove('ver'); fn?.(); };
+  $('mensaje').classList.add('ver');
+  clearTimeout(relojMensaje);
+  relojMensaje = setTimeout(() => $('mensaje').classList.remove('ver'), accion ? 7000 : 2800);
+}
+
+/* ============================================================
+   H. NIEVE (canvas a 30 cuadros por segundo, en pausa si no se ve)
+   ============================================================ */
+const Nieve = {
+  c: $('nieve'), copos: [], w: 0, h: 0, antes: 0, fiesta: 0,
+  quieta: matchMedia('(prefers-reduced-motion: reduce)'),
+  medir() {
+    const r = Math.min(devicePixelRatio || 1, 1.5);
+    this.w = innerWidth; this.h = innerHeight;
+    this.c.width = this.w * r; this.c.height = this.h * r;
+    this.g = this.c.getContext('2d'); this.g.setTransform(r, 0, 0, r, 0, 0);
+    const total = Math.min(110, Math.round(this.w * this.h / 9500));   // densidad de la nevada
+    while (this.copos.length < total) this.copos.push(this.copo());
+    this.copos.length = total; this.dibujar(0);
+  },
+  copo() {
+    const z = Math.random();                         // cercanía: grande = más rápido y nítido
+    return { x: Math.random() * this.w, y: Math.random() * this.h, r: 1.2 + z * 3.4, v: 16 + z * 34, a: .3 + z * .5, f: Math.random() * 6.3 };
+  },
+  dibujar(dt) {
+    const g = this.g; g.clearRect(0, 0, this.w, this.h);
+    const prisa = this.fiesta > 0 ? 3 : 1; this.fiesta -= dt;
+    this.copos.forEach((k, i) => {
+      k.y += k.v * dt * prisa; k.f += dt * .8; k.x += Math.sin(k.f) * 10 * dt;
+      if (k.y > this.h + 6) { k.y = -6; k.x = Math.random() * this.w; }
+      g.globalAlpha = k.a; g.fillStyle = this.fiesta > 0 && i % 3 === 0 ? '#FBBF4B' : '#fff';
+      g.beginPath(); g.arc(k.x, k.y, k.r, 0, 6.2832); g.fill();
+    });
+  },
+  festejar() { this.fiesta = 6; },                   // 6 s de nevada rápida con copos dorados
+  cuadro(t) {
+    requestAnimationFrame(x => this.cuadro(x));      // se detiene solo con la pestaña oculta
+    if (this.quieta.matches || t - this.antes < 32) return;
+    const dt = Math.min((t - this.antes) / 1000, .1); this.antes = t; this.dibujar(dt);
+  },
+  iniciar() { this.medir(); addEventListener('resize', () => this.medir()); requestAnimationFrame(t => this.cuadro(t)); }
+};
+
+/* ============================================================
+   I. ARRANQUE
+   ============================================================ */
+$('reverso-dibujo').innerHTML = esferaSVG('L') + '<p class="titulo-reverso">Lotería<br>Navideña</p>';
+Voz.cargar();
+if (Voz.api && 'onvoiceschanged' in Voz.api) Voz.api.onvoiceschanged = () => Voz.cargar();  // Chrome carga las voces tarde
+pintarVoces(); pintarAjustes(); pintarSonido(); pintarLista(); pintarJuego(); Nieve.iniciar();
+</script>
+</body>
+</html>
